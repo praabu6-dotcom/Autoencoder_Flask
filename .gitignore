@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+.pytest_cache/
+*.py[cod]
+
+/denoising_autoencoder.h5
+model/*.h5
+uploads/*
+!uploads/.gitkeep
+outputs/*
+!outputs/.gitkeep

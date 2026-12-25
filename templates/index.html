@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f6f2">
+  <title>QuietPixel — Image denoising studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <script src="{{ url_for('static', filename='js/script.js') }}" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="{{ url_for('index') }}" aria-label="QuietPixel home">
+      <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      <span>quiet<span class="brand-light">pixel</span></span>
+    </a>
+    <div class="topbar-meta"><span class="status-dot"></span> LOCAL PROCESSING <span class="meta-divider">/</span> 28 × 28 MODEL</div>
+    <a class="topbar-link" href="#how-it-works">How it works <span aria-hidden="true">↗</span></a>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="eyebrow-line"></span> A SMALL TOOL FOR CLEARER IMAGES</p>
+        <h1>Less noise.<br><span>More signal.</span></h1>
+        <p class="hero-description">Give a grayscale image a little breathing room. Our denoising autoencoder softens visual noise and brings the essential shapes back into focus.</p>
+        <div class="hero-note"><span class="note-icon">✳</span><span>Best with simple, high-contrast images<br>and handwritten digits.</span></div>
+      </div>
+
+      <section class="upload-card" aria-labelledby="upload-title">
+        <div class="card-heading">
+          <div>
+            <p class="section-kicker">01 <span>/</span> ADD YOUR IMAGE</p>
+            <h2 id="upload-title">Start with an image</h2>
+          </div>
+          <span class="format-tag">PNG · JPG · WEBP</span>
+        </div>
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            <div class="flash-list" role="alert">
+              {% for category, message in messages %}
+                <p class="flash flash-{{ category }}">{{ message }}</p>
+              {% endfor %}
+            </div>
+          {% endif %}
+        {% endwith %}
+        <form action="{{ url_for('predict') }}" method="post" enctype="multipart/form-data" id="upload-form">
+          <label class="dropzone" for="image-input" id="dropzone">
+            <input id="image-input" name="image" type="file" accept=".png,.jpg,.jpeg,.bmp,.webp,image/*" required>
+            <span class="upload-symbol" aria-hidden="true">
+              <svg viewBox="0 0 32 32" fill="none"><path d="M16 21V7m0 0-5 5m5-5 5 5M7 20v5a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+            <span class="drop-title" id="drop-title">Drop an image here</span>
+            <span class="drop-subtitle" id="drop-subtitle">or <span>browse files</span> — processing starts automatically</span>
+            <span class="file-preview" id="file-preview" aria-live="polite"></span>
+          </label>
+          <div class="sample-section">
+            <div class="sample-heading"><span class="sample-label">TRY A SAMPLE DIGIT</span><span class="sample-hint">Choose one to reconstruct.</span></div>
+            <div class="sample-gallery" aria-label="Sample handwritten digits">
+              <button class="sample-option" type="button" data-sample-url="{{ url_for('static', filename='images/sample-digit.svg') }}" aria-label="Use sample digit 7">
+                <img class="sample-image" src="{{ url_for('static', filename='images/sample-digit.svg') }}" alt="" draggable="true">
+                <span>7</span>
+              </button>
+              <button class="sample-option" type="button" data-sample-url="{{ url_for('static', filename='images/sample-digit-three.svg') }}" aria-label="Use sample digit 3">
+                <img class="sample-image" src="{{ url_for('static', filename='images/sample-digit-three.svg') }}" alt="" draggable="true">
+                <span>3</span>
+              </button>
+              <button class="sample-option" type="button" data-sample-url="{{ url_for('static', filename='images/sample-digit-eight.svg') }}" aria-label="Use sample digit 8">
+                <img class="sample-image" src="{{ url_for('static', filename='images/sample-digit-eight.svg') }}" alt="" draggable="true">
+                <span>8</span>
+              </button>
+            </div>
+          </div>
+          <div class="draw-section">
+            <div class="draw-heading">
+              <div><span class="sample-label">OR DRAW A NUMBER</span><span class="sample-hint">Use your mouse, finger, or stylus.</span></div>
+              <button class="clear-button" id="clear-drawing" type="button">Clear</button>
+            </div>
+            <canvas id="digit-canvas" class="digit-canvas" width="280" height="280" aria-label="Draw a number here using white ink on the dark canvas"></canvas>
+            <button class="draw-button" id="use-drawing" type="button" disabled>Use drawing <span aria-hidden="true">↗</span></button>
+          </div>
+          <p class="upload-limit"><span>↳</span> Max file size 10 MB <span class="limit-separator">·</span> 28 × 28 grayscale</p>
+          <button class="primary-button" id="submit-button" type="submit">
+            <span class="button-label">Reconstruct selected image</span>
+            <span class="button-arrow" aria-hidden="true">→</span>
+          </button>
+          <p class="submit-status" id="submit-status" role="status" aria-live="polite"></p>
+        </form>
+        <div class="privacy-line"><span aria-hidden="true">⌑</span> Your image is processed on this server and never shared.</div>
+      </section>
+    </section>
+
+    <section class="process-strip" id="how-it-works" aria-label="How image denoising works">
+      <div class="strip-intro"><span class="section-kicker">THE PROCESS</span><span class="strip-caption">Three quiet steps.</span></div>
+      <div class="process-step"><span class="step-number">01</span><div><h3>Upload</h3><p>Choose a grayscale-friendly image.</p></div></div>
+      <span class="step-connector" aria-hidden="true">⟶</span>
+      <div class="process-step"><span class="step-number">02</span><div><h3>Reconstruct</h3><p>The model learns what to keep.</p></div></div>
+      <span class="step-connector" aria-hidden="true">⟶</span>
+      <div class="process-step"><span class="step-number">03</span><div><h3>Take it with you</h3><p>Preview and download the result.</p></div></div>
+    </section>
+  </main>
+
+  <footer class="footer"><span>QUIETPIXEL <span class="footer-year">/ IMAGE LAB</span></span><span>Made for the details that matter.</span></footer>
+</body>
+</html>

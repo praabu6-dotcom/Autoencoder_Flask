@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f6f2">
+  <title>Your image, with less noise — QuietPixel</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="{{ url_for('index') }}" aria-label="QuietPixel home">
+      <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      <span>quiet<span class="brand-light">pixel</span></span>
+    </a>
+    <div class="topbar-meta"><span class="status-dot"></span> RECONSTRUCTION COMPLETE <span class="meta-divider">/</span> 28 × 28</div>
+    <a class="topbar-link" href="{{ url_for('index') }}">← New image</a>
+  </header>
+  <main class="result-main">
+    <section class="result-heading">
+      <p class="eyebrow"><span class="eyebrow-line"></span> YOUR RECONSTRUCTION IS READY</p>
+      <h1>A little more <span>clarity.</span></h1>
+      <p>Compare your noisy input with the autoencoder’s reconstruction.</p>
+    </section>
+    <section class="comparison-card" aria-label="Image comparison">
+      <div class="comparison-item">
+        <div class="comparison-label"><span class="section-kicker">NOISY INPUT</span><span class="comparison-dimensions">28 × 28 PX</span></div>
+        <div class="image-stage"><img src="{{ input_preview }}" alt="Noisy uploaded image converted to grayscale and resized to 28 by 28 pixels"></div>
+        <p class="image-caption">Uploaded image · grayscale input</p>
+      </div>
+      <div class="comparison-divider" aria-hidden="true"><span>→</span></div>
+      <div class="comparison-item">
+        <div class="comparison-label"><span class="section-kicker">RECONSTRUCTED</span><span class="comparison-dimensions">28 × 28 PX</span></div>
+        <div class="image-stage"><img src="{{ output_url }}" alt="Denoised image reconstructed by the autoencoder"></div>
+        <p class="image-caption">Denoised · model output</p>
+      </div>
+    </section>
+    <div class="result-actions">
+      <a class="primary-button download-button" href="{{ download_url }}"><span>Download PNG</span><span class="button-arrow" aria-hidden="true">↓</span></a>
+      <a class="secondary-button" href="{{ url_for('index') }}">Try another image <span aria-hidden="true">↗</span></a>
+    </div>
+    <p class="result-note"><span aria-hidden="true">✳</span> This model was trained for MNIST-like grayscale images. Results may vary with photographs or complex textures.</p>
+  </main>
+  <footer class="footer"><span>QUIETPIXEL <span class="footer-year">/ IMAGE LAB</span></span><span>Made for the details that matter.</span></footer>
+</body>
+</html>
